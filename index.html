@@ -633,6 +633,236 @@
       }
     }
 
+    // =========================================================================
+    // Constants, DOM Elements, State & Helpers
+    // =========================================================================
+    const STORAGE_KEY = 'bo_truc_christmas_messages_v1';
+    const TIME_MODES = ['night', 'day', 'dusk'];
+    const TIME_LABELS = { night: '🌙 Đổi trời: Tối', day: '☀️ Đổi trời: Sáng', dusk: '🌅 Đổi trời: Chiều' };
+    const VIEW_MODES = ['', 'view-shift-left', 'view-shift-right', 'view-shift-zoom'];
+    const STAR_COMPLIMENTS = [
+      'Bo là người ấm áp nhất luôn!',
+      'Cảm ơn những chiếc bánh siêu ngon của Bo!',
+      'Bo giỏi thể thao cực kỳ!',
+      'Bo luôn có những ý tưởng mới mẻ đẹp đẽ!',
+      'Bo siêng học cùng Trúc và được mọi người quý mến!'
+    ];
+
+    const stage = document.getElementById('game-stage');
+    const sceneBadge = document.getElementById('scene-badge');
+    const sceneTitle = document.getElementById('scene-title');
+    const sceneDots = document.getElementById('scene-dots');
+    const speakerPill = document.getElementById('speaker-pill');
+    const dialogueText = document.getElementById('dialogue-text');
+    const sceneActions = document.getElementById('scene-actions');
+    const actionCounter = document.getElementById('action-counter');
+    const stageToast = document.getElementById('stage-toast');
+    const btnPrev = document.getElementById('btn-prev');
+    const btnNext = document.getElementById('btn-next');
+    const cakeBtn = document.getElementById('cake-btn');
+    const sportBallBtn = document.getElementById('sport-ball-btn');
+    const giftBoxBtn = document.getElementById('gift-box-btn');
+    const giftCard = document.getElementById('gift-card');
+    const memoryOverlay = document.getElementById('memory-overlay');
+    const celestialBody = document.getElementById('celestial-body');
+
+    const props = {
+      church: document.getElementById('prop-church'),
+      cafe: document.getElementById('prop-cafe'),
+      study: document.getElementById('prop-study'),
+      house: document.getElementById('prop-house'),
+      tree: document.getElementById('prop-tree'),
+      snowman: document.getElementById('prop-snowman')
+    };
+
+    const actors = {
+      hang: document.getElementById('char-hang'),
+      truc: document.getElementById('char-truc'),
+      bo: document.getElementById('char-bo'),
+      teo: document.getElementById('char-teo'),
+      kids: document.getElementById('char-kids')
+    };
+
+    let currentScene = 0;
+    let timeIndex = 0;
+    let viewIndex = 0;
+    let snowEnabled = true;
+    let starCount = 0;
+    let bonusCount = 0;
+    let toastTimer = null;
+
+    function showToast(msg) {
+      stageToast.textContent = msg;
+      stageToast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => stageToast.classList.add('hidden'), 2800);
+    }
+
+    function updateStatsLabel() {
+      actionCounter.textContent = `Tương tác: ${starCount} ngôi sao • ${bonusCount} bánh/niềm vui`;
+    }
+
+    function setTimeMode(mode) {
+      const idx = TIME_MODES.indexOf(mode);
+      timeIndex = idx >= 0 ? idx : 0;
+      const m = TIME_MODES[timeIndex];
+      stage.classList.remove('time-day', 'time-dusk', 'time-night');
+      stage.classList.add(`time-${m}`);
+      document.getElementById('btn-time').textContent = TIME_LABELS[m];
+      celestialBody.setAttribute('fill', m === 'day' ? '#fde047' : m === 'dusk' ? '#fb923c' : '#fef08a');
+    }
+
+    const SCENES = [
+      {
+        title: 'Mở đầu Giáng Sinh lung linh',
+        speaker: 'Lời dẫn',
+        text: 'Đêm Giáng Sinh ấm áp đã tới! Bo, Trúc, Hằng và Tèo chuẩn bị cùng nhau đi dạo phố, ăn bánh và ngắm đèn.',
+        time: 'night',
+        props: { tree: true, house: true },
+        visible: { bo: true, truc: true, hang: true, teo: true },
+        positions: { hang: '10%', truc: '26%', bo: '52%', teo: '74%' },
+        actions: [{ label: '✨ Rung chuông chào mừng', toast: 'Chúc cả nhóm đi chơi Giáng Sinh thật vui!', chime: 784, stat: 'bonus' }]
+      },
+      {
+        title: 'Trúc chạy lon ton gặp Bo',
+        speaker: 'Trúc',
+        text: '“Bo ơi! Bà tới rồi nè! Hôm nay trời lạnh mà nhìn bà buộc tóc đuôi ngựa năng động quá trời luôn á.”',
+        time: 'day',
+        props: { tree: true, house: true },
+        visible: { bo: true, truc: true, hang: true, teo: true },
+        positions: { hang: '8%', truc: '34%', bo: '50%', teo: '76%' },
+        actions: [{ label: '👋 Vẫy tay chào Bo', toast: 'Bo cười tươi vẫy tay đón Trúc!', chime: 660, stat: 'bonus' }]
+      },
+      {
+        title: 'Bo chia bánh ngọt siêu ngon',
+        speaker: 'Bo',
+        text: '“Nè Trúc, Hằng, Tèo ơi, tui có mang theo mấy cái bánh mới làm nè. Bà ăn đi cho ấm bụng nha!”',
+        time: 'dusk',
+        props: { cafe: true, tree: true },
+        visible: { bo: true, truc: true, hang: true, teo: true },
+        positions: { hang: '14%', truc: '28%', bo: '50%', teo: '72%' },
+        showCake: true,
+        actions: [{ label: '🧁 Xin thêm một cái bánh', toast: 'Bo đưa thêm bánh cho Trúc liền!', chime: 880, stat: 'bonus' }]
+      },
+      {
+        title: 'Cả nhóm ghé quán bánh ấm',
+        speaker: 'Tèo',
+        text: '“Công nhận bánh bà Bo làm ngon xỉu luôn á! Mà bà còn hay chọc tụi tui cười đau bụng nữa.”',
+        time: 'night',
+        props: { cafe: true },
+        visible: { bo: true, truc: true, hang: true, teo: true },
+        positions: { hang: '18%', truc: '32%', bo: '48%', teo: '66%' },
+        actions: [{ label: '☕ Cụng ly ca cao nóng', toast: 'Keng! Ấm cả người trong mùa đông!', chime: 740, stat: 'bonus' }]
+      },
+      {
+        title: 'Chơi thể thao cùng Bo',
+        speaker: 'Bo',
+        text: '“Ăn no rồi vận động xíu cho khỏe nha! Tui chuyền bóng qua cho Trúc với Hằng nè.”',
+        time: 'day',
+        props: { tree: true },
+        visible: { bo: true, truc: true, hang: true, teo: true },
+        positions: { hang: '12%', truc: '26%', bo: '56%', teo: '78%' },
+        showBall: true,
+        actions: [{ label: '🏐 Cổ vũ Bo', toast: 'Bo giỏi thể thao hết nấc luôn!', chime: 920, stat: 'bonus' }]
+      },
+      {
+        title: 'Bo giỡn với các em bé',
+        speaker: 'Bé Bi & Bé Su',
+        text: '“Chị Bo ơi! Chị Bo cho tụi em chơi với! Tụi em thích chơi với chị Bo nhất luôn á!”',
+        time: 'day',
+        props: { house: true, tree: true },
+        visible: { bo: true, truc: true, kids: true },
+        positions: { truc: '22%', bo: '46%', kids: '68%' },
+        actions: [{ label: '🍬 Chia kẹo cho bé', toast: 'Các em bé cười tít mắt cảm ơn Bo!', chime: 820, stat: 'bonus' }]
+      },
+      {
+        title: 'Bo nghĩ ra ý tưởng mới mẻ',
+        speaker: 'Hằng',
+        text: '“Trời ơi, ý tưởng trang trí cây thông của bà Bo đẹp và sáng tạo quá chừng luôn á!”',
+        time: 'dusk',
+        props: { tree: true, snowman: true },
+        visible: { bo: true, truc: true, hang: true, teo: true },
+        positions: { hang: '16%', truc: '30%', bo: '48%', teo: '74%' },
+        actions: [{ label: '💡 Khen ý tưởng của Bo', toast: 'Bo luôn là người đề ra ý tưởng đẹp đẽ!', chime: 980, stat: 'star' }]
+      },
+      {
+        title: 'Đi ngắm nhà thờ rực rỡ',
+        speaker: 'Bo',
+        text: '“Đi theo tui nè, phía trước có nhà thờ lên đèn Giáng Sinh đẹp lắm luôn á mấy bà!”',
+        time: 'night',
+        props: { church: true },
+        visible: { bo: true, truc: true, hang: true, teo: true },
+        positions: { hang: '12%', truc: '28%', bo: '44%', teo: '62%' },
+        actions: [{ label: '🔔 Rung chuông nhà thờ', toast: 'Boong... boong... tiếng chuông Giáng Sinh ngân vang!', bell: true, chime: 620, stat: 'bonus' }]
+      },
+      {
+        title: 'Người tuyết đáng yêu',
+        speaker: 'Trúc',
+        text: '“A có người tuyết nè Bo ơi! Nhấn vô bạn người tuyết xem có gì vui hong bà.”',
+        time: 'night',
+        props: { snowman: true, tree: true },
+        visible: { bo: true, truc: true, hang: true, teo: true },
+        positions: { hang: '10%', truc: '28%', bo: '44%', teo: '78%' },
+        actions: [{ label: '⛄ Chụp hình với người tuyết', toast: 'Tách! Một tấm hình siêu dễ thương!', chime: 840, stat: 'bonus' }]
+      },
+      {
+        title: 'Học bài chung chăm chỉ',
+        speaker: 'Bo & Trúc',
+        text: '“Chơi xong nhớ ôn bài chung nha bà! Cảm ơn Bo lúc nào cũng siêng học và kiên nhẫn chỉ bài cho tui.”',
+        time: 'night',
+        props: { study: true },
+        visible: { bo: true, truc: true },
+        positions: { truc: '34%', bo: '56%' },
+        actions: [{ label: '📚 Đánh dấu hiểu bài', toast: 'Cả hai cùng tiến bộ vượt bậc!', chime: 760, stat: 'bonus' }]
+      },
+      {
+        title: 'Ngắm sao ước điều tốt đẹp',
+        speaker: 'Trúc',
+        text: '“Đêm nay sao sáng quá bà ơi! Thử bấm lên mấy ngôi sao trên trời đi, toàn lời khen dành cho Bo đó.”',
+        time: 'night',
+        props: { house: true, tree: true },
+        visible: { bo: true, truc: true, hang: true, teo: true },
+        positions: { hang: '14%', truc: '32%', bo: '50%', teo: '72%' },
+        actions: [{ label: '🌟 Ước cho Bo luôn vui', toast: 'Điều ước đã gửi lên bầu trời đầy sao!', chime: 1046, stat: 'star' }]
+      },
+      {
+        title: 'Kỷ niệm đẹp cùng Bo',
+        speaker: 'Lời dẫn',
+        text: 'Mỗi kỷ niệm cùng Bo đều thật ấm áp: từ bánh ngọt, thể thao, ý tưởng hay tới những buổi học bài chung.',
+        time: 'dusk',
+        props: { tree: true, cafe: true },
+        visible: { bo: true, truc: true, hang: true, teo: true },
+        positions: { hang: '12%', truc: '28%', bo: '50%', teo: '74%' },
+        showMemories: true,
+        actions: [{ label: '💖 Thả tim cho Bo', toast: 'Ai cũng yêu quý Bo hết luôn!', chime: 900, stat: 'bonus' }]
+      },
+      {
+        title: 'Hộp quà Giáng Sinh đặc biệt',
+        speaker: 'Trúc',
+        text: '“Tới đoạn cuối rồi nè bà! Nhấn vô hộp quà giữa màn hình đi, lời chúc Giáng Sinh ý nghĩa nhất ở trong đó đó.”',
+        time: 'night',
+        props: { tree: true, snowman: true },
+        visible: { bo: true, truc: true },
+        positions: { truc: '26%', bo: '64%' },
+        showGift: true,
+        actions: [{ label: '🎁 Gợi ý mở quà', toast: 'Bấm vào hộp quà đang bay ở giữa màn hình nha!', chime: 880 }]
+      },
+      {
+        title: 'Lưu giữ tin nhắn Bo gửi Trúc',
+        speaker: 'Trúc & Bo',
+        text: '“Cảm ơn Bo rất nhiều vì tất cả! Kéo xuống khung bên dưới để gửi và lưu lại lời nhắn cho tụi mình nha.”',
+        time: 'night',
+        props: { church: true, tree: true },
+        visible: { bo: true, truc: true, hang: true, teo: true, kids: true },
+        positions: { hang: '8%', truc: '24%', bo: '40%', kids: '58%', teo: '78%' },
+        actions: [{ label: '💌 Xuống góc lưu tin nhắn', scrollMsg: true, chime: 784 }]
+      }
+    ];
+
+    btnPrev.addEventListener('click', () => {
+      if (currentScene > 0) goToScene(currentScene - 1);
+    });
+
     function renderDots() {
       sceneDots.innerHTML = '';
       SCENES.forEach((_, idx) => {
