@@ -176,6 +176,9 @@
 
     <!-- Global Controls -->
     <div class="flex flex-wrap items-center gap-2">
+      <button id="btn-music" class="game-btn bg-rose-600/90 text-white px-3.5 py-2 text-xs sm:text-sm" aria-label="Bật hoặc tắt nhạc nền">
+        🎵 Nhạc: Tắt
+      </button>
       <button id="btn-sound" class="game-btn bg-slate-800/90 text-amber-200 px-3.5 py-2 text-xs sm:text-sm" aria-label="Bật hoặc tắt âm thanh">
         🔊 Chuông: Bật
       </button>
@@ -229,6 +232,46 @@
 
           <!-- Distant Snowy Hills -->
           <path d="M0 322 Q230 250 510 315 T1000 302 L1000 460 L0 460 Z" fill="#cbd5e1" opacity="0.34" />
+          <path d="M0 340 Q180 285 380 330 T780 318 T1000 335 L1000 460 L0 460 Z" fill="#e2e8f0" opacity="0.45" />
+
+          <!-- Distant Pine Forest -->
+          <g id="prop-forest" opacity="0.65">
+            <polygon points="40,350 65,285 90,350" fill="#0f5132" />
+            <polygon points="75,352 105,270 135,352" fill="#14532d" />
+            <polygon points="390,355 415,295 440,355" fill="#166534" />
+            <polygon points="425,355 455,278 485,355" fill="#14532d" />
+            <polygon points="520,352 548,290 576,352" fill="#0f5132" />
+            <polygon points="900,355 930,275 960,355" fill="#14532d" />
+            <polygon points="940,355 970,295 1000,355" fill="#166534" />
+          </g>
+
+          <!-- Cozy Street Lamps -->
+          <g id="street-lamps">
+            <rect x="62" y="255" width="6" height="120" rx="3" fill="#334155" />
+            <circle cx="65" cy="252" r="10" fill="#fde047" />
+            <circle cx="65" cy="252" r="24" fill="#fde047" opacity="0.22" />
+
+            <rect x="498" y="258" width="6" height="118" rx="3" fill="#334155" />
+            <circle cx="501" cy="255" r="9" fill="#fde047" />
+            <circle cx="501" cy="255" r="22" fill="#fde047" opacity="0.2" />
+
+            <rect x="935" y="252" width="6" height="122" rx="3" fill="#334155" />
+            <circle cx="938" cy="249" r="10" fill="#fde047" />
+            <circle cx="938" cy="249" r="24" fill="#fde047" opacity="0.22" />
+          </g>
+
+          <!-- Festoon String Lights -->
+          <g id="string-lights" opacity="0.88">
+            <path d="M65 252 Q283 295 501 255 Q719 292 938 249" fill="none" stroke="#94a3b8" stroke-width="1.6" />
+            <circle cx="150" cy="268" r="4" fill="#fb7185" />
+            <circle cx="235" cy="276" r="4" fill="#fde047" />
+            <circle cx="320" cy="275" r="4" fill="#38bdf8" />
+            <circle cx="405" cy="268" r="4" fill="#4ade80" />
+            <circle cx="585" cy="268" r="4" fill="#f472b6" />
+            <circle cx="670" cy="275" r="4" fill="#fde047" />
+            <circle cx="760" cy="274" r="4" fill="#fb7185" />
+            <circle cx="850" cy="264" r="4" fill="#38bdf8" />
+          </g>
 
           <!-- Church Prop -->
           <g id="prop-church" class="opacity-0 transition-opacity duration-500">
@@ -514,11 +557,30 @@
   <script>
     // Soft Chime Audio
     let soundEnabled = true;
+    let musicEnabled = false;
+    let musicTimer = null;
+    let musicStep = 0;
     let audioCtx = null;
+
+    // Giai điệu Jingle Bells (tần số Hz, độ dài beat)
+    const JINGLE_NOTES = [
+      [659, 1], [659, 1], [659, 2],
+      [659, 1], [659, 1], [659, 2],
+      [659, 1], [784, 1], [523, 1.5], [587, 0.5], [659, 4],
+      [698, 1], [698, 1], [698, 1.5], [698, 0.5],
+      [698, 1], [659, 1], [659, 1], [659, 0.5], [659, 0.5],
+      [659, 1], [587, 1], [587, 1], [659, 1], [587, 2], [784, 2]
+    ];
+
+    function ensureAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
     function playChime(freq = 660, duration = 0.25) {
       if (!soundEnabled) return;
       try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        ensureAudio();
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.type = 'sine';
@@ -532,265 +594,42 @@
       } catch (_) {}
     }
 
-    // 14 Interactive Scenes
-    const SCENES = [
-      {
-        title: 'Mở đầu Giáng Sinh lung linh',
-        speaker: 'Lời dẫn',
-        text: 'Mùa Giáng Sinh về trên góc phố đầy đèn vàng và tuyết rơi nhẹ. Bo cột tóc đuôi ngựa dễ thương đang đứng chờ sẵn. Nhấn “Bắt đầu ➡️” để bước vào hành trình nha!',
-        time: 'night',
-        props: { tree: true, snowman: true },
-        positions: { bo: '55%', truc: '22%', hang: '8%', teo: '78%', kids: '70%' },
-        visible: { bo: true, truc: false, hang: false, teo: false, kids: false },
-        actions: [
-          { label: '👋 Vẫy tay chào Bo', toast: 'Bo cười tươi: “Chào bà nha, tối nay đi chơi vui tới bến luôn!”', chime: 587 }
-        ]
-      },
-      {
-        title: 'Trúc, Hằng và Tèo chạy tới gặp Bo',
-        speaker: 'Trúc',
-        text: 'Tui thả tóc đen, đeo kính, mặc áo hồng chạy lon ton tới cùng Hằng và Tèo. Thấy Bo vẫy tay ấm áp từ xa là cả đám ríu rít hẳn lên!',
-        time: 'night',
-        props: { tree: true, snowman: true },
-        positions: { bo: '60%', truc: '39%', hang: '14%', teo: '80%', kids: '70%' },
-        visible: { bo: true, truc: true, hang: true, teo: true, kids: false },
-        actions: [
-          { label: '🎀 Cả nhóm chào nhau', toast: 'Tèo: “Nay Bo tươi quá trời!” Hằng: “Tụi mình xuất phát thôi!”', chime: 659 }
-        ]
-      },
-      {
-        title: 'Bo chia bánh ngọt cho Trúc',
-        speaker: 'Bo',
-        text: '“Tui có chuẩn bị bánh nè, bà ăn đi cho ấm bụng!” Trúc mê nhất mấy chiếc bánh Bo cho luôn á. Nhấn vào chiếc bánh để thưởng thức nha!',
-        time: 'dusk',
-        props: { tree: true, house: true },
-        positions: { bo: '54%', truc: '40%', hang: '14%', teo: '78%', kids: '70%' },
-        visible: { bo: true, truc: true, hang: true, teo: true, kids: false },
-        showCake: true,
-        actions: [
-          { label: '🧁 Nhận bánh từ Bo', toast: 'Bánh ngọt mềm tan chảy! Bo đúng là người bạn ấm áp nhất.', stat: 'bonus', chime: 784 }
-        ]
-      },
-      {
-        title: 'Ý tưởng mới mẻ của Bo',
-        speaker: 'Bo',
-        text: 'Bo luôn là người nảy ra những ý tưởng mới mẻ đẹp đẽ: “Tối nay tụi mình đi dạo phố Giáng Sinh, ghé nhà thờ rồi chơi với mấy em nhỏ ha!”',
-        time: 'dusk',
-        props: { tree: true, house: true, snowman: true },
-        positions: { bo: '50%', truc: '36%', hang: '16%', teo: '72%', kids: '70%' },
-        visible: { bo: true, truc: true, hang: true, teo: true, kids: false },
-        actions: [
-          { label: '💡 Duyệt ý tưởng của Bo', toast: 'Cả nhóm đồng thanh: “Ý tưởng của Bo lúc nào cũng đỉnh nhất!”', stat: 'bonus', chime: 880 }
-        ]
-      },
-      {
-        title: 'Bo biểu diễn thể thao vui nhộn',
-        speaker: 'Lời dẫn',
-        text: 'Bo giỏi thể thao có tiếng! Bà tâng bóng rồi rủ cả đám ném bóng tuyết vui nhộn khiến Trúc, Hằng và Tèo cười nghiêng ngả. Nhấn vào quả bóng để chuyền nha!',
-        time: 'day',
-        props: { tree: true, snowman: true },
-        positions: { bo: '66%', truc: '27%', hang: '11%', teo: '82%', kids: '70%' },
-        visible: { bo: true, truc: true, hang: true, teo: true, kids: false },
-        showBall: true,
-        actions: [
-          { label: '🏐 Chuyền bóng cho Bo', toast: 'Bo đỡ bóng siêu mượt rồi chọc cười: “Lần này tới lượt bà đó!”', stat: 'bonus', chime: 698 }
-        ]
-      },
-      {
-        title: 'Ngắm nhà thờ lộng lẫy đèn hoa',
-        speaker: 'Lời dẫn',
-        text: 'Bo dẫn cả nhóm dừng chân ngắm nhà thờ lộng lẫy đèn hoa đêm Noel. Tiếng chuông ngân vang ấm áp khắp khu phố.',
-        time: 'night',
-        props: { church: true, tree: true },
-        positions: { bo: '48%', truc: '35%', hang: '18%', teo: '66%', kids: '70%' },
-        visible: { bo: true, truc: true, hang: true, teo: true, kids: false },
-        actions: [
-          { label: '🔔 Rung chuông nhà thờ', toast: 'Boong... boong... Đèn sao nhà thờ rực sáng!', bell: true, chime: 880 }
-        ]
-      },
-      {
-        title: 'Giỡn và phát bánh cho các em bé',
-        speaker: 'Bé Bi & Bé Su',
-        text: 'Vừa thấy Bo là mấy em nhỏ chạy lại tíu tít. Bo cao hơn Trúc một xíu, cúi xuống giỡn và phát kẹo bánh cho các bé rất được yêu quý!',
-        time: 'day',
-        props: { church: true, snowman: true },
-        positions: { bo: '44%', truc: '26%', hang: '10%', teo: '84%', kids: '62%' },
-        visible: { bo: true, truc: true, hang: true, teo: true, kids: true },
-        actions: [
-          { label: '🍬 Phát bánh cùng Bo', toast: 'Bé Su: “Chị Bo dễ thương nhất luôn, mai chị lại chơi với tụi em nha!”', stat: 'bonus', chime: 740 }
-        ]
-      },
-      {
-        title: 'Cả nhóm ăn vặt ấm cúng',
-        speaker: 'Hằng',
-        text: 'Giữa trời đông tuyết rơi, Bo, Trúc, Hằng và Tèo cùng ngồi vào quán ấm cúng ăn vặt. Bo hay chọc bạn bè làm cả bàn cười mãi không ngớt.',
-        time: 'dusk',
-        props: { cafe: true, tree: true },
-        positions: { bo: '52%', truc: '39%', hang: '26%', teo: '65%', kids: '70%' },
-        visible: { bo: true, truc: true, hang: true, teo: true, kids: false },
-        actions: [
-          { label: '🍜 Ăn vặt cùng cả hội', toast: 'Đồ ăn nóng hổi + tiếng cười giòn tan = Đỉnh của chóp!', stat: 'bonus', chime: 622 }
-        ]
-      },
-      {
-        title: 'Ôn bài chăm chỉ giữa Bo và Trúc',
-        speaker: 'Trúc',
-        text: 'Lúc học là hai đứa siêng hết nấc! Bo luôn kiên nhẫn ôn bài cùng tui dưới ánh đèn vàng để cả hai cùng tiến bộ.',
-        time: 'night',
-        props: { study: true },
-        positions: { bo: '55%', truc: '41%', hang: '22%', teo: '72%', kids: '70%' },
-        visible: { bo: true, truc: true, hang: true, teo: true, kids: false },
-        actions: [
-          { label: '📚 Học bài cùng Bo', toast: 'Bo: “Bài này tui có mẹo nhớ siêu nhanh nè, bà ghi lại nha!”', stat: 'bonus', chime: 784 }
-        ]
-      },
-      {
-        title: 'Trang trí cây thông & nặn người tuyết',
-        speaker: 'Tèo',
-        text: 'Cả đám xúm lại treo quả châu lên cây thông Noel và nặn một người tuyết khổng lồ cười tươi rói. Bấm vào người tuyết xem bất ngờ nha!',
-        time: 'dusk',
-        props: { tree: true, snowman: true, house: true },
-        positions: { bo: '46%', truc: '32%', hang: '16%', teo: '74%', kids: '70%' },
-        visible: { bo: true, truc: true, hang: true, teo: true, kids: false },
-        actions: [
-          { label: '⛄ Chọc người tuyết', toast: 'Người tuyết: “Tụi bây nặn tui đẹp quá trời luôn!”', stat: 'bonus', chime: 830 }
-        ]
-      },
-      {
-        title: 'Dạo phố ngắm cảnh & nhấn ngôi sao',
-        speaker: 'Lời dẫn',
-        text: 'Dạo phố dưới trời sáng/chiều/tối, bà nhấn thử vào những ngôi sao lấp lánh trên bầu trời nha. Mỗi ngôi sao là một lời khen dễ thương dành cho Bo!',
-        time: 'night',
-        props: { church: true, tree: true, snowman: true },
-        positions: { bo: '54%', truc: '42%', hang: '18%', teo: '76%', kids: '70%' },
-        visible: { bo: true, truc: true, hang: true, teo: true, kids: false },
-        actions: [
-          { label: '⭐ Nhận lời khen từ sao', toast: 'Ngôi sao: “Bo vừa ấm áp, giỏi giang lại được ai cũng quý!”', stat: 'star', chime: 1046 }
-        ]
-      },
-      {
-        title: 'Tấm lòng & kỷ niệm của Trúc',
-        speaker: 'Trúc',
-        text: 'Cảm ơn Bo thật nhiều vì luôn là người bạn tuyệt vời nhất của tui. Mỗi khung hình kỷ niệm này đều nhắc tui biết mình may mắn cỡ nào khi có bà.',
-        time: 'night',
-        props: { tree: true, house: true },
-        positions: { bo: '52%', truc: '43%', hang: '0%', teo: '0%', kids: '70%' },
-        visible: { bo: true, truc: true, hang: false, teo: false, kids: false },
-        showMemories: true,
-        actions: [
-          { label: '💛 Thả tim kỷ niệm', toast: 'Tình bạn của Bo và Trúc mãi sáng như đèn Noel!', stat: 'star', chime: 932 }
-        ]
-      },
-      {
-        title: 'Hộp quà Giáng Sinh đặc biệt',
-        speaker: 'Lời dẫn',
-        text: 'Trước mặt Bo là hộp quà Giáng Sinh đặc biệt nhất. Bà nhấn vào hộp quà để mở lời chúc ý nghĩa từ Trúc nha!',
-        time: 'night',
-        props: { tree: true, snowman: true, house: true },
-        positions: { bo: '34%', truc: '62%', hang: '0%', teo: '0%', kids: '70%' },
-        visible: { bo: true, truc: true, hang: false, teo: false, kids: false },
-        showGift: true,
-        actions: []
-      },
-      {
-        title: 'Góc lưu trữ tin nhắn Bo gửi Trúc',
-        speaker: 'Bo',
-        text: 'Hành trình 14 khung cảnh khép lại rồi, nhưng kỷ niệm thì còn mãi. Kéo xuống bên dưới để Bo viết và lưu lại tin nhắn gửi Trúc nha!',
-        time: 'night',
-        props: { tree: true, house: true, snowman: true },
-        positions: { bo: '53%', truc: '42%', hang: '16%', teo: '76%', kids: '70%' },
-        visible: { bo: true, truc: true, hang: true, teo: true, kids: false },
-        actions: [
-          { label: '💌 Xuống hộp tin nhắn', toast: 'Đã đưa bà tới góc lưu trữ tin nhắn!', scrollMsg: true, chime: 784 }
-        ]
-      }
-    ];
+    function playNextMusicNote() {
+      if (!musicEnabled) return;
+      try {
+        ensureAudio();
+        const [freq, beats] = JINGLE_NOTES[musicStep];
+        const durSec = beats * 0.26;
 
-    // Star Compliments
-    const STAR_COMPLIMENTS = [
-      'Bo lúc nào cũng ấm áp và hay nghĩ cho bạn bè!',
-      'Bo siêu giỏi thể thao, chơi gì cũng cực cuốn!',
-      'Ý tưởng nào Bo nghĩ ra cũng mới mẻ và đẹp đẽ hết á!',
-      'Mấy chiếc bánh Bo chia cho Trúc là ngon nhất quả đất!',
-      'Bo vừa siêng học lại còn được mấy em nhỏ mê tít!'
-    ];
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.06, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + durSec * 0.95);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + durSec);
 
-    // State & Elements
-    const STORAGE_KEY = 'bo_truc_christmas_messages_v2';
-    const TIME_MODES = ['night', 'dusk', 'day'];
-    const VIEW_MODES = ['', 'view-shift-left', 'view-shift-right', 'view-shift-zoom'];
-
-    let currentScene = 0;
-    let timeIndex = 0;
-    let viewIndex = 0;
-    let snowEnabled = true;
-    let starCount = 0;
-    let bonusCount = 0;
-
-    const stage = document.getElementById('game-stage');
-    const sceneBadge = document.getElementById('scene-badge');
-    const sceneTitle = document.getElementById('scene-title');
-    const sceneDots = document.getElementById('scene-dots');
-    const speakerPill = document.getElementById('speaker-pill');
-    const dialogueText = document.getElementById('dialogue-text');
-    const sceneActions = document.getElementById('scene-actions');
-    const actionCounter = document.getElementById('action-counter');
-    const btnPrev = document.getElementById('btn-prev');
-    const btnNext = document.getElementById('btn-next');
-    const giftBoxBtn = document.getElementById('gift-box-btn');
-    const giftCard = document.getElementById('gift-card');
-    const cakeBtn = document.getElementById('cake-btn');
-    const sportBallBtn = document.getElementById('sport-ball-btn');
-    const memoryOverlay = document.getElementById('memory-overlay');
-    const stageToast = document.getElementById('stage-toast');
-
-    const actors = {
-      bo: document.getElementById('char-bo'),
-      truc: document.getElementById('char-truc'),
-      hang: document.getElementById('char-hang'),
-      teo: document.getElementById('char-teo'),
-      kids: document.getElementById('char-kids')
-    };
-
-    const props = {
-      church: document.getElementById('prop-church'),
-      cafe: document.getElementById('prop-cafe'),
-      study: document.getElementById('prop-study'),
-      house: document.getElementById('prop-house'),
-      tree: document.getElementById('prop-tree'),
-      snowman: document.getElementById('prop-snowman')
-    };
-
-    function showToast(msg) {
-      stageToast.textContent = msg;
-      stageToast.classList.remove('hidden');
-      clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => {
-        stageToast.classList.add('hidden');
-      }, 3000);
+        musicStep = (musicStep + 1) % JINGLE_NOTES.length;
+        musicTimer = setTimeout(playNextMusicNote, durSec * 1000);
+      } catch (_) {}
     }
 
-    function updateStatsLabel() {
-      actionCounter.textContent = `Tương tác: ${starCount} ngôi sao • ${bonusCount} bánh/niềm vui`;
-    }
-
-    function setTimeMode(mode) {
-      stage.classList.remove('time-day', 'time-dusk', 'time-night');
-      stage.classList.add(`time-${mode}`);
-      timeIndex = TIME_MODES.indexOf(mode);
-      const labelMap = { night: 'Tối', dusk: 'Chiều', day: 'Sáng' };
-      document.getElementById('btn-time').textContent = `🌙 Đổi trời: ${labelMap[mode] || 'Tối'}`;
-
-      const celestial = document.getElementById('celestial-body');
-      if (mode === 'day') {
-        celestial.setAttribute('fill', '#facc15');
-        celestial.setAttribute('r', '40');
-      } else if (mode === 'dusk') {
-        celestial.setAttribute('fill', '#fb923c');
-        celestial.setAttribute('r', '36');
+    function toggleMusic() {
+      musicEnabled = !musicEnabled;
+      const btn = document.getElementById('btn-music');
+      if (musicEnabled) {
+        btn.textContent = '🎵 Nhạc: Bật';
+        btn.classList.replace('bg-rose-600/90', 'bg-emerald-600/90');
+        playNextMusicNote();
+        showToast('🎵 Đang phát nhạc Jingle Bells êm dịu!');
       } else {
-        celestial.setAttribute('fill', '#fef08a');
-        celestial.setAttribute('r', '32');
+        btn.textContent = '🎵 Nhạc: Tắt';
+        btn.classList.replace('bg-emerald-600/90', 'bg-rose-600/90');
+        clearTimeout(musicTimer);
+        showToast('🔇 Đã tắt nhạc nền.');
       }
     }
 
@@ -902,7 +741,7 @@
       if (currentScene < SCENES.length - 1) goToScene(currentScene + 1);
       else document.getElementById('message-archive').scrollIntoView({ behavior: 'smooth' });
     });
-    btnPrev.addEventListener('click', () => goToScene(currentScene - 1));
+    document.getElementById('btn-music').addEventListener('click', toggleMusic);
 
     document.getElementById('btn-sound').addEventListener('click', (e) => {
       soundEnabled = !soundEnabled;
