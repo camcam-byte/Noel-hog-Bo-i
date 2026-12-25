@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Giáng Sinh Ấm Áp Của Bo &amp; Trúc</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&family=Pacifico&display=swap" rel="stylesheet" />
+  <style>
+    /* Custom Game Aesthetic & Animations */
+    :root {
+      --bg-day: linear-gradient(180deg, #7dd3fc 0%, #bae6fd 58%, #f8fafc 100%);
+      --bg-dusk: linear-gradient(180deg, #312e81 0%, #be185d 52%, #fed7aa 100%);
+      --bg-night: linear-gradient(180deg, #060b19 0%, #111c3a 58%, #1e293b 100%);
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      overflow-x: hidden;
+      background: #0b132b;
+      color: #f8fafc;
+    }
+
+    .font-display {
+      font-family: 'Pacifico', cursive;
+    }
+
+    /* Tactile Game Buttons */
+    .game-btn {
+      position: relative;
+      border-radius: 9999px;
+      font-weight: 800;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+      box-shadow: 0 5px 0 rgba(15, 23, 42, 0.35), 0 10px 20px rgba(0, 0, 0, 0.25);
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .game-btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+    }
+    .game-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 rgba(15, 23, 42, 0.35), 0 4px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Stage Sky Modes & Angles */
+    #game-stage {
+      background: var(--bg-night);
+      transition: background 1.1s ease;
+      min-height: 410px;
+    }
+    #game-stage.time-day {
+      background: var(--bg-day);
+    }
+    #game-stage.time-dusk {
+      background: var(--bg-dusk);
+    }
+    #game-stage.time-night {
+      background: var(--bg-night);
+    }
+
+    .view-shift-left #scenery-layer {
+      transform: translateX(36px) scale(1.03);
+    }
+    .view-shift-right #scenery-layer {
+      transform: translateX(-36px) scale(1.03);
+    }
+    .view-shift-zoom #scenery-layer {
+      transform: translateY(-10px) scale(1.08);
+    }
+    #scenery-layer {
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Character Smooth Movement */
+    .actor {
+      position: absolute;
+      bottom: 52px;
+      transition: left 0.85s cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 0.45s ease,
+                  opacity 0.5s ease;
+      transform-origin: bottom center;
+      z-index: 20;
+    }
+
+    @keyframes bobIdle {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    @keyframes walkHop {
+      0%, 100% { transform: translateY(0px) rotate(-2deg); }
+      50% { transform: translateY(-9px) rotate(2deg); }
+    }
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+    @keyframes popGift {
+      0% { transform: scale(0.6) rotate(-8deg); opacity: 0; }
+      70% { transform: scale(1.08) rotate(4deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    @keyframes bellSwing {
+      0%, 100% { transform: rotate(0deg); }
+      20% { transform: rotate(18deg); }
+      40% { transform: rotate(-16deg); }
+      60% { transform: rotate(12deg); }
+      80% { transform: rotate(-8deg); }
+    }
+
+    .anim-idle { animation: bobIdle 2.3s ease-in-out infinite; }
+    .anim-walk { animation: walkHop 0.42s ease-in-out infinite; }
+    .anim-float { animation: floatSoft 2.8s ease-in-out infinite; }
+    .anim-pop { animation: popGift 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+    .bell-ring { transform-origin: top center; animation: bellSwing 0.9s ease-in-out 2; }
+
+    /* Snowflakes */
+    .snowflake {
+      position: absolute;
+      top: -16px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.92);
+      box-shadow: 0 0 6px rgba(255, 255, 255, 0.8);
+      pointer-events: none;
+      animation: snowFall linear infinite;
+    }
+    @keyframes snowFall {
+      0% { transform: translate3d(0, -10px, 0); opacity: 0.95; }
+      100% { transform: translate3d(var(--drift, 32px), 470px, 0); opacity: 0.25; }
+    }
+
+    /* Interactive Stars & Sparkles */
+    .star-btn {
+      transition: transform 0.2s ease, filter 0.2s ease;
+    }
+    .star-btn:hover {
+      transform: scale(1.25) rotate(12deg);
+      filter: drop-shadow(0 0 12px #fde047);
+    }
+
+    /* Custom Scrollbar for Message Box */
+    .nice-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .nice-scroll::-webkit-scrollbar-thumb {
+      background: rgba(251, 191, 36, 0.55);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-between px-3 py-4 sm:px-6 sm:py-6">
+
+  <!-- Top Header -->
+  <header class="w-full max-w-5xl flex flex-wrap items-center justify-between gap-3 mb-3">
+    <div class="flex items-center gap-3">
+      <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-rose-500 via-amber-400 to-emerald-500 flex items-center justify-center text-2xl shadow-lg border border-white/30">
+        🎄
+      </div>
+      <div>
+        <h1 class="font-display text-xl sm:text-2xl text-amber-200 tracking-wide drop-shadow">
+          Giáng Sinh Ấm Áp Của Bo &amp; Trúc
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-300">
+          Phiêu lưu 14 khung cảnh • Xưng hô <span class="text-amber-300 font-bold">bà – tui</span> • Không có chữ “Ngáo” nha!
+        </p>
+      </div>
+    </div>
+
+    <!-- Utility Controls -->
+    <div class="flex flex-wrap items-center gap-2">
+      <button id="btn-sound" class="game-btn bg-slate-800/90 text-amber-200 px-3.5 py-2 text-xs sm:text-sm" aria-label="Bật hoặc tắt âm thanh">
+        🔊 Chuông: Bật
+      </button>
+      <button id="btn-snow" class="game-btn bg-sky-700/90 text-white px-3.5 py-2 text-xs sm:text-sm">
+        ❄️ Tuyết: Bật
+      </button>
+      <button id="btn-time" class="game-btn bg-indigo-700/90 text-amber-100 px-3.5 py-2 text-xs sm:text-sm">
+        🌙 Đổi trời: Tối
+      </button>
+      <button id="btn-view" class="game-btn bg-emerald-700/90 text-white px-3.5 py-2 text-xs sm:text-sm">
+        📷 Góc nhìn phố
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Game Container -->
+  <main class="w-full max-w-5xl flex flex-col gap-4">
+
+    <!-- Scene Progress Bar -->
+    <div class="bg-slate-900/75 border border-white/15 rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 backdrop-blur-md">
+      <div class="flex items-center gap-2">
+        <span id="scene-badge" class="px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 text-xs sm:text-sm font-extrabold">
+          Cảnh 1 / 14
+        </span>
+        <span id="scene-title" class="text-sm sm:text-base font-extrabold text-white">
+          Mở đầu ở góc phố
+        </span>
+      </div>
+      <div id="scene-dots" class="flex items-center gap-1.5 flex-wrap"></div>
+    </div>
+
+    <!-- Interactive Stage / Canvas -->
+    <section id="game-stage" class="time-night relative w-full h-[410px] sm:h-[460px] rounded-3xl overflow-hidden border-2 border-white/25 shadow-2xl">
+      <!-- Snow Layer -->
+      <div id="snow-layer" class="absolute inset-0 z-10 pointer-events-none"></div>
+
+      <!-- Clickable Sky Stars -->
+      <div id="stars-layer" class="absolute inset-x-0 top-3 h-36 z-10 pointer-events-none">
+        <button data-star="1" class="star-btn pointer-events-auto absolute left-[12%] top-4 text-2xl sm:text-3xl" title="Nhấn ngôi sao 1">⭐</button>
+        <button data-star="2" class="star-btn pointer-events-auto absolute left-[32%] top-12 text-xl sm:text-2xl" title="Nhấn ngôi sao 2">✨</button>
+        <button data-star="3" class="star-btn pointer-events-auto absolute left-[53%] top-3 text-3xl sm:text-4xl" title="Nhấn ngôi sao 3">🌟</button>
+        <button data-star="4" class="star-btn pointer-events-auto absolute left-[74%] top-10 text-2xl sm:text-3xl" title="Nhấn ngôi sao 4">⭐</button>
+        <button data-star="5" class="star-btn pointer-events-auto absolute left-[89%] top-6 text-xl sm:text-2xl" title="Nhấn ngôi sao 5">✨</button>
+      </div>
+
+      <!-- Scenery SVG Layer -->
+      <div id="scenery-layer" class="absolute inset-0 z-0">
+        <svg viewBox="0 0 1000 460" preserveAspectRatio="xMidYMax slice" class="w-full h-full">
+          <!-- Moon / Sun -->
+          <circle id="celestial-body" cx="850" cy="82" r="34" fill="#fef08a" opacity="0.92" />
+
+          <!-- Distant Snowy Hills -->
+          <path d="M0 320 Q230 250 510 315 T1000 300 L1000 460 L0 460 Z" fill="#cbd5e1" opacity="0.35" />
+
+          <!-- Scene Props: Church (Scenes 4 & 10) -->
+          <g id="prop-church" class="opacity-0 transition-opacity duration-500">
+            <rect x="650" y="155" width="190" height="225" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="3" />
+            <polygon points="635,160 745,75 855,160" fill="#991b1b" />
+            <rect x="738" y="38" width="14" height="44" fill="#fde047" rx="3" />
+            <rect x="724" y="52" width="42" height="12" fill="#fde047" rx="3" />
+            <g id="church-bell" class="bell-ring" style="transform-origin: 745px 128px;">
+              <circle cx="745" cy="138" r="16" fill="#f59e0b" stroke="#fef08a" stroke-width="2" />
+            </g>
+            <path d="M715 380 L715 280 Q745 245 775 280 L775 380 Z" fill="#78350f" />
+            <circle cx="692" cy="215" r="16" fill="#fde047" opacity="0.85" />
+            <circle cx="798" cy="215" r="16" fill="#fde047" opacity="0.85" />
+          </g>
+
+          <!-- Scene Props: Cozy Cafe (Scene 7) -->
+          <g id="prop-cafe" class="opacity-0 transition-opacity duration-500">
+            <rect x="115" y="185" width="260" height="195" rx="12" fill="#7c2d12" stroke="#fdba74" stroke-width="3" />
+            <polygon points="100,190 245,115 390,190" fill="#15803d" />
+            <rect x="150" y="230" width="80" height="68" rx="8" fill="#fef08a" opacity="0.9" />
+            <rect x="255" y="230" width="80" height="68" rx="8" fill="#fef08a" opacity="0.9" />
+            <rect x="218" y="308" width="54" height="72" rx="6" fill="#451a03" />
+            <text x="245" y="175" text-anchor="middle" fill="#fde047" font-size="18" font-weight="bold">QUÁN BÁNH ẤM</text>
+          </g>
+
+          <!-- Scene Props: Study Desk (Scene 8) -->
+          <g id="prop-study" class="opacity-0 transition-opacity duration-500">
+            <rect x="260" y="305" width="480" height="22" rx="8" fill="#92400e" />
+            <rect x="295" y="327" width="22" height="62" fill="#78350f" />
+            <rect x="683" y="327" width="22" height="62" fill="#78350f" />
+            <!-- Lamp -->
+            <path d="M350 305 L370 250 L415 250 L435 305 Z" fill="#f59e0b" />
+            <circle cx="392" cy="272" r="55" fill="#fde047" opacity="0.22" />
+            <!-- Notebooks -->
+            <rect x="465" y="282" width="76" height="24" rx="4" fill="#fbcfe8" />
+            <rect x="556" y="280" width="82" height="26" rx="4" fill="#bfdbfe" />
+          </g>
+
+          <!-- Scene Props: Wooden House & Snowman (Scenes 9, 11, 12, 13) -->
+          <g id="prop-house" class="opacity-0 transition-opacity duration-500">
+            <rect x="90" y="205" width="190" height="175" rx="10" fill="#9a3412" stroke="#fed7aa" stroke-width="2" />
+            <polygon points="75,212 185,130 295,212" fill="#f8fafc" />
+            <rect x="130" y="245" width="54" height="52" rx="6" fill="#fde68a" />
+            <rect x="208" y="285" width="46" height="95" rx="6" fill="#451a03" />
+          </g>
+
+          <!-- Christmas Tree -->
+          <g id="prop-tree" class="opacity-0 transition-opacity duration-500">
+            <rect x="815" y="335" width="34" height="46" fill="#78350f" rx="4" />
+            <polygon points="832,145 752,255 912,255" fill="#166534" />
+            <polygon points="832,195 736,305 928,305" fill="#15803d" />
+            <polygon points="832,248 722,348 942,348" fill="#14532d" />
+            <text x="832" y="142" text-anchor="middle" font-size="30">⭐</text>
+            <circle cx="795" cy="260" r="7" fill="#fb7185" />
+            <circle cx="868" cy="285" r="7" fill="#facc15" />
+            <circle cx="812" cy="322" r="7" fill="#38bdf8" />
+            <circle cx="878" cy="330" r="7" fill="#f472b6" />
+          </g>
+
+          <!-- Interactive Snowman -->
+          <g id="prop-snowman" class="opacity-0 transition-opacity duration-500 cursor-pointer">
+            <circle cx="605" cy="350" r="36" fill="#ffffff" stroke="#cbd5e1" stroke-width="2" />
+            <circle cx="605" cy="302" r="26" fill="#ffffff" stroke="#cbd5e1" stroke-width="2" />
+            <circle cx="605" cy="263" r="18" fill="#ffffff" stroke="#cbd5e1" stroke-width="2" />
+            <polygon points="605,263 628,267 605,271" fill="#f97316" />
+            <rect x="588" y="241" width="34" height="8" rx="3" fill="#dc2626" />
+          </g>
+
+          <!-- Snow Ground -->
+          <path d="M0 375 Q250 360 500 376 T1000 372 L1000 460 L0 460 Z" fill="#f1f5f9" />
+          <path d="M0 392 Q500 382 1000 395 L1000 460 L0 460 Z" fill="#e2e8f0" opacity="0.7" />
+        </svg>
+      </div>
+
+      <!-- Interactive Floating Gift Box (Scene 13) -->
+      <button id="gift-box-btn" class="hidden absolute left-1/2 top-[48%] -translate-x-1/2 -translate-y-1/2 z-30 game-btn bg-gradient-to-br from-rose-500 via-red-500 to-amber-500 px-6 py-4 text-white flex flex-col items-center gap-1 anim-float">
+        <span class="text-5xl">🎁</span>
+        <span class="text-sm sm:text-base font-extrabold">Nhấn mở quà cho Bo!</span>
+      </button>
+
+      <!-- Snowball / Sport Ball (Scene 6) -->
+      <button id="sport-ball-btn" class="hidden absolute left-[52%] top-[54%] z-30 text-4xl sm:text-5xl anim-float cursor-pointer" title="Nhấn để chuyền bóng tuyết cùng Bo!">
+        🏐
+      </button>
+
+      <!-- Characters Layer -->
+      <!-- 1. Hằng -->
+      <div id="char-hang" class="actor opacity-0" style="left: 10%;">
+        <svg width="68" height="112" viewBox="0 0 70 115">
+          <circle cx="35" cy="30" r="16" fill="#fde68a" />
+          <path d="M18 28 Q35 6 52 28 L52 44 L18 44 Z" fill="#6d28d9" />
+          <circle cx="29" cy="31" r="2.2" fill="#1e293b" />
+          <circle cx="41" cy="31" r="2.2" fill="#1e293b" />
+          <path d="M30 38 Q35 42 40 38" stroke="#be123c" stroke-width="2.2" fill="none" stroke-linecap="round" />
+          <path d="M21 48 L49 48 L54 88 L16 88 Z" fill="#a78bfa" rx="8" />
+          <rect x="24" y="88" width="7" height="22" rx="3" fill="#334155" />
+          <rect x="39" y="88" width="7" height="22" rx="3" fill="#334155" />
+        </svg>
+        <div class="text-center text-[11px] font-extrabold bg-purple-900/80 text-purple-100 px-2 py-0.5 rounded-full -mt-1">Hằng</div>
+      </div>
+
+      <!-- 2. Trúc (thả tóc, đeo kính, tóc đen, mặt hơi tròn, áo hồng, thấp hơn Bo) -->
+      <div id="char-truc" class="actor opacity-0" style="left: 24%;">
+        <svg width="74" height="118" viewBox="0 0 76 122">
+          <!-- Hair down -->
+          <path d="M15 32 Q38 4 61 32 L64 78 Q38 86 12 78 Z" fill="#111827" />
+          <!-- Slightly round face -->
+          <ellipse cx="38" cy="36" rx="18" ry="16" fill="#fff1f2" />
+          <!-- Glasses -->
+          <rect x="22" y="30" width="13" height="10" rx="3" fill="none" stroke="#db2777" stroke-width="2.2" />
+          <rect x="41" y="30" width="13" height="10" rx="3" fill="none" stroke="#db2777" stroke-width="2.2" />
+          <line x1="35" y1="35" x2="41" y2="35" stroke="#db2777" stroke-width="2" />
+          <circle cx="28.5" cy="35" r="2" fill="#111827" />
+          <circle cx="47.5" cy="35" r="2" fill="#111827" />
+          <path d="M33 44 Q38 48 43 44" stroke="#e11d48" stroke-width="2.2" fill="none" stroke-linecap="round" />
+          <!-- Pink sweater -->
+          <path d="M20 53 L56 53 L60 93 L16 93 Z" fill="#f472b6" />
+          <rect x="26" y="93" width="8" height="23" rx="4" fill="#334155" />
+          <rect x="42" y="93" width="8" height="23" rx="4" fill="#334155" />
+        </svg>
+        <div class="text-center text-[11px] font-extrabold bg-pink-600/90 text-white px-2 py-0.5 rounded-full -mt-1">Trúc</div>
+      </div>
+
+      <!-- 3. Bo (cột tóc đuôi ngựa dễ thương, cao/to hơn Trúc một chút, ấm áp) -->
+      <div id="char-bo" class="actor opacity-100" style="left: 56%;">
+        <svg width="86" height="132" viewBox="0 0 88 136">
+          <!-- Cute ponytail -->
+          <path d="M58 26 Q86 16 82 54 Q76 74 62 66 Z" fill="#78350f" />
+          <circle cx="60" cy="28" r="5" fill="#f59e0b" />
+          <!-- Warm face -->
+          <circle cx="42" cy="35" r="18" fill="#fef3c7" />
+          <path d="M24 34 Q42 8 60 34 Z" fill="#78350f" />
+          <circle cx="35" cy="36" r="2.4" fill="#1e293b" />
+          <circle cx="49" cy="36" r="2.4" fill="#1e293b" />
+          <path d="M35 44 Q42 50 49 44" stroke="#b45309" stroke-width="2.5" fill="none" stroke-linecap="round" />
+          <!-- Sporty cozy hoodie -->
+          <path d="M20 55 L64 55 L69 102 L15 102 Z" fill="#f59e0b" />
+          <rect x="28" y="102" width="10" height="26" rx="4" fill="#1e293b" />
+          <rect x="46" y="102" width="10" height="26" rx="4" fill="#1e293b" />
+        </svg>
+        <div class="text-center text-[11px] font-extrabold bg-amber-500 text-slate-950 px-2.5 py-0.5 rounded-full -mt-1">Bo ⭐</div>
+      </div>
+
+      <!-- 4. Tèo -->
+      <div id="char-teo" class="actor opacity-0" style="left: 78%;">
+        <svg width="70" height="114" viewBox="0 0 72 118">
+          <circle cx="36" cy="31" r="16" fill="#fde68a" />
+          <path d="M19 29 Q36 10 53 29 Z" fill="#0f766e" />
+          <circle cx="30" cy="32" r="2.2" fill="#1e293b" />
+          <circle cx="42" cy="32" r="2.2" fill="#1e293b" />
+          <path d="M31 39 Q36 43 41 39" stroke="#9a3412" stroke-width="2.2" fill="none" stroke-linecap="round" />
+          <path d="M21 49 L51 49 L55 90 L17 90 Z" fill="#2dd4bf" />
+          <rect x="25" y="90" width="8" height="22" rx="3" fill="#1e293b" />
+          <rect x="39" y="90" width="8" height="22" rx="3" fill="#1e293b" />
+        </svg>
+        <div class="text-center text-[11px] font-extrabold bg-teal-700/90 text-white px-2 py-0.5 rounded-full -mt-1">Tèo</div>
+      </div>
+
+      <!-- 5. Kids (Scene 5) -->
+      <div id="char-kids" class="actor opacity-0" style="left: 72%;">
+        <div class="flex items-end gap-2">
+          <div class="flex flex-col items-center">
+            <span class="text-4xl">🧒</span>
+            <span class="text-[10px] font-bold bg-sky-600/90 text-white px-1.5 rounded-full">Bé Bi</span>
+          </div>
+          <div class="flex flex-col items-center">
+            <span class="text-3xl">👧</span>
+            <span class="text-[10px] font-bold bg-rose-500/90 text-white px-1.5 rounded-full">Bé Su</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Floating Toast / Feedback Inside Stage -->
+      <div id="stage-toast" class="hidden absolute top-16 left-1/2 -translate-x-1/2 z-40 bg-slate-950/85 border border-amber-300/60 text-amber-200 px-4 py-2 rounded-full text-xs sm:text-sm font-bold shadow-xl">
+      </div>
+    </section>
+
+    <!-- Narrative Dialogue Box -->
+    <section class="bg-slate-900/90 border border-amber-300/30 rounded-3xl p-4 sm:p-5 shadow-xl backdrop-blur-md">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <div class="flex items-center gap-2">
+          <span id="speaker-pill" class="px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-xs sm:text-sm font-black">
+            Lời dẫn
+          </span>
+          <span id="action-counter" class="text-xs text-slate-400 font-semibold">
+            Tương tác: 0 ngôi sao • 0 bánh/ý tưởng
+          </span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-prev" class="game-btn bg-slate-700 text-white px-4 py-2 text-xs sm:text-sm">
+            ⬅️ Quay lại
+          </button>
+          <button id="btn-next" class="game-btn bg-gradient-to-r from-amber-400 to-rose-500 text-slate-950 px-5 py-2 text-xs sm:text-sm">
+            Bắt đầu ➡️
+          </button>
+        </div>
+      </div>
+
+      <p id="dialogue-text" class="text-sm sm:text-lg text-slate-100 leading-relaxed font-semibold min-h-[56px]">
+        Đang tải khung cảnh Giáng sinh của Bo và Trúc...
+      </p>
+
+      <!-- Scene-Specific Interactive Buttons -->
+      <div id="scene-actions" class="mt-4 flex flex-wrap gap-2.5"></div>
+
+      <!-- Gift Wish Reveal Card (Scene 13) -->
+      <div id="gift-card" class="hidden mt-4 p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-rose-950/90 via-slate-900/95 to-amber-950/90 border-2 border-amber-300/60 anim-pop">
+        <h3 class="font-display text-xl sm:text-2xl text-amber-300 mb-2">
+          🎄 Lời Chúc Giáng Sinh Ý Nghĩa Nhất Cho Bo
+        </h3>
+        <p class="text-sm sm:text-base text-amber-50 leading-relaxed">
+          Cảm ơn bà vì lúc nào cũng ấm áp, tốt bụng, giỏi thể thao, siêng học cùng tui và luôn có những ý tưởng đẹp đẽ nhất. Cảm ơn mấy chiếc bánh siêu ngon bà cho tui nữa! Chúc Bo mùa Giáng sinh thật rạng rỡ, khỏe mạnh, được mọi người và mấy em bé thương hoài nha. Tụi mình mãi đi chơi, ăn bánh và học bài chung vầy nhé!
+        </p>
+      </div>
+    </section>
+
+    <!-- Scene 14: Message Archive Box (Bo -> Truc) -->
+    <section id="message-archive" class="bg-slate-900/85 border border-white/15 rounded-3xl p-4 sm:p-6 shadow-xl">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div>
+          <h2 class="text-lg sm:text-xl font-black text-amber-200">
+            💌 Hộp Lưu Trữ Tin Nhắn Bo Muốn Gửi Cho Trúc
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-300">
+            Lưu tự động trên trình duyệt (localStorage). Có thể xem lại, xuất file hoặc xóa từng tin nhắn.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="btn-sample-msg" class="game-btn bg-amber-500 text-slate-950 px-3.5 py-2 text-xs sm:text-sm">
+            ✨ Chèn lời nhắn mẫu
+          </button>
+          <button id="btn-export-msg" class="game-btn bg-emerald-600 text-white px-3.5 py-2 text-xs sm:text-sm">
+            📥 Xuất tin nhắn
+          </button>
+        </div>
+      </div>
+
+      <form id="message-form" class="grid grid-cols-1 sm:grid-cols-12 gap-3 mb-4">
+        <input
+          id="msg-author"
+          type="text"
+          value="Bo (cột tóc đuôi ngựa)"
+          placeholder="Người gửi..."
+          class="sm:col-span-4 rounded-2xl bg-slate-800 border border-white/15 px-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400"
+        />
+        <input
+          id="msg-content"
+          type="text"
+          placeholder="Viết tin nhắn ấm áp Bo muốn gửi cho Trúc..."
+          class="sm:col-span-6 rounded-2xl bg-slate-800 border border-white/15 px-4 py-2.5 text-sm text-white focus:outline-none focus:border-amber-400"
+        />
+        <button type="submit" class="sm:col-span-2 game-btn bg-rose-500 text-white px-4 py-2.5 text-sm">
+          Lưu 💌
+        </button>
+      </form>
+
+      <div id="message-list" class="space-y-2.5 max-h-64 overflow-y-auto nice-scroll pr-1"></div>
+    </section>
+
+  </main>
+
+  <footer class="w-full max-w-5xl text-center text-xs text-slate-400 mt-5 pb-2">
+    Làm riêng cho Bo &amp; Trúc (cùng Hằng và Tèo) • Mùa Giáng Sinh Ấm Áp
+  </footer>
+
+  <script>
+    // ==========================================
+    // 1. Optional Soft Chime Sound (Web Audio API)
+    // ==========================================
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function playChime(freq = 660, duration = 0.25) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (_) {}
+    }
+
+    // ==========================================
+    // 2. 14 Interactive Scenes Data (Bo & Truc)
+    // ==========================================
+    const SCENES = [
+      {
+        title: 'Mở đầu ở góc phố',
+        speaker: 'Lời dẫn',
+        text: 'Bo cột tóc đuôi ngựa gọn gàng, đứng đợi ở góc phố Giáng sinh. Nhìn bà ấm áp hết sức! Nhấn “Bắt đầu ➡️” để bước vào hành trình nha.',
+        time: 'night',
+        props: { tree: true, snowman: true },
+        positions: { bo: '56%', truc: '24%', hang: '10%', teo: '78%', kids: '72%' },
+        visible: { bo: true, truc: false, hang: false, teo: false, kids: false },
+        actions: [
+          { label: '👋 Vẫy tay chào Bo', toast: 'Bo cười tươi: “Chào tui nha, hôm nay đi chơi vui lắm!”', chime: 587 }
+        ]
+      },
+      {
+        title: 'Trúc cùng Hằng và Tèo chạy tới',
+        speaker: 'Trúc',
+        text: 'Tui thả tóc đen, đeo kính, mặc áo hồng chạy lon ton tới cùng Hằng và Tèo. Tụi tui thấy Bo đứng từ xa là ríu rít hẳn lên!',
+        time: 'night',
+        props: { tree: true, snowman: true },
+        positions: { bo: '60%', truc: '39%', hang: '14%', teo: '81%', kids: '72%' },
+        visible: { bo: true, truc: true, hang: true, teo: true, kids: false },
+        actions: [
+          { label: '🎀 Hằng & Tèo góp vui', toast: 'Tèo: “Bo nay cột tóc đuôi ngựa ngầu quá!” Hằng: “Đi lẹ kẻo nguội bánh!”', chime: 659 }
+        ]
+      },
+      {
+        title: 'Hộp bánh ngọt ấm áp của Bo',
+        speaker: 'Bo',
+        text: '“Tui làm bánh nè, bà ăn đi cho ấm!” Bo chìa hộp bánh thơm lừng tặng Trúc. Tui thích ăn bánh của Bo cho nhất trên đời!',
+        time: 'dusk',
+        props: { tree: true, house: true },
+        positions: { bo: '53%', truc: '41%', hang: '15%', teo: '78%', kids: '72%' },
+        visible: { bo: true, truc: true, hang: true, teo: true, kids: false },
+        actions: [
+          { label: '🧁 Nhận bánh từ Bo', toast: 'Ngọt mềm tan chảy! Bo đúng là người tốt nhất.', stat: 'cake', chime: 784 }
+        ]
+      },
+      {
+        title: 'Ngắm nhà thờ Giáng sinh rực rỡ',
+        speaker: 'Lời dẫn',
+        text: 'Bo dẫn tui, Hằng và Tèo đi ngắm nhà thờ Giáng sinh sáng đèn lung linh. Tiếng chuông ngân vang làm ai cũng thấy bình yên.',
+        time: 'night',
+        props: { church: true, tree: true },
+        positions: { bo: '48%', truc: '35%', hang: '18%', teo: '66%', kids: '72%' },
+        visible: { bo: true, truc: true, hang: true, teo: true, kids: false },
+        actions: [
+          { label: '🔔 Bật chuông nhà thờ', toast: 'Boong... boong... Đèn sao nhà thờ bừng sáng!', bell: true, chime: 880 }
+        ]
+      },
+      {
+        title: 'Giỡn với các em bé',
+        speaker: 'Bé Bi & Bé Su',
+        text: 'Mấy em bé thấy Bo là chạy lại ôm ngay! Bo to hơn tui một xíu, cúi xuống chọc cười làm đám nhỏ cười nắc nẻ.',
+        time: 'day',
+        props: { church: true, snowman: true },
+        positions: { bo: '44%', truc: '27%', hang: '11%', teo: '84%', kids: '62%' },
+        visible: { bo: true, truc: true, hang: true, teo: true, kids: true },
+        actions: [
+          { label: '🧸 Chơi với em bé', toast: 'Bé Su: “Cô Bo vui nhất! Mai cô Bo lại kể chuyện nha!”', chime: 740 }
+        ]
+      },
+      {
+        title: 'Tình huống thể thao vui nhộn',
+        speaker: 'Bo',
+        text: 'Bo giỏi thể thao có tiếng! Bà rủ cả nhóm chuyền bóng tuyết nhẹ nhàng giữa sân. Nhấn vào quả bóng để chơi cùng Bo nha.',
+        time: 'day',
+        props: { tree: true, snowman: true },
+        positions: { bo: '66%', truc: '26%', hang: '10%', teo: '82%', kids: '72%' },
+        visible: { bo: true, truc: true, hang: true, teo: true, kids: false },
+        showBall: true,
+        actions: [
+          { label: '🏐 Chuyền bóng cho Bo', toast: 'Bo bắt gọn đẹp mắt rồi cười: “Tui đỡ được rồi, bà chạy tiếp đi!”', stat: 'idea', chime: 698 }
+        ]
+      },
+      {
+        title: 'Đi ăn chung quán ấm áp',
+        speaker: 'Hằng',
+        text: 'Chơi xong là cả hội Bo, Trúc, Hằng, Tèo tấp vào quán ấm áp ăn chung. Bo luôn nhường phần ngon nhất cho tụi tui.',
+        time: 'dusk',
+        props: { cafe: true, tree: true },
+        positions: { bo: '52%', truc: '39%', hang: '26%', teo: '65%', kids: '72%' },
+        visible: { bo: true, truc: true, hang: true, teo: true, kids: false },
+        actions: [
+          { label: '🍜 Đi ăn chung', toast: 'Nồi súp nóng hổi + tiếng cười của Bo = 10 điểm!', stat: 'cake', chime: 622 }
+        ]
+      },
+      {
+        title: 'Góc học bài chung bên đèn vàng',
+        speaker: 'Trúc',
+        text: 'Sau khi no nê, Bo lại siêng học cùng tui dưới ánh đèn vàng. Vở của bà lúc nào cũng sạch đẹp, giải bài siêu dễ hiểu.',
+        time: 'night',
+        props: { study: true },
+        positions: { bo: '55%', truc: '41%', hang: '22%', teo: '72%', kids: '72%' },
+        visible: { bo: true, truc: true, hang: true, teo: true, kids: false },
+        actions: [
+          { label: '📚 Học bài cùng Bo', toast: 'Bo: “Câu này tui chỉ bà mẹo nhớ nhanh nè, dễ lắm!”', stat: 'idea', chime: 784 }
+        ]
+      },
+      {
+        title: 'Ý tưởng trang trí mới mẻ của Bo',
+        speaker: 'Bo',
+        text: 'Bo luôn là người đề ra những ý tưởng mới mẻ đẹp đẽ: treo đèn lồng ấm, dựng cây thông rực rỡ và làm người tuyết cười tươi.',
+        time: 'dusk',
+        props: { house: true, tree: true, snowman: true },
+        positions: { bo: '47%', truc: '34%', hang: '16%', teo: '68%', kids: '72%' },
+        visible: { bo: true, truc: true, hang: true, teo: true, kids: false },
+        actions: [
+          { label: '💡 Đề ra ý tưởng', toast: 'Ý tưởng của Bo làm cả góc phố bừng lên sức sống!', stat: 'idea', chime: 932 }
+        ]
+      },
+      {
+        title: 'Chuyển cảnh sáng/chiều/tối & ngắm phố',
+        speaker: 'Lời dẫn',
+        text: 'Tuyết rơi nhè nhẹ phủ lên mái nhà thờ và cây thông. Bà có thể bấm “Đổi trời”, “Bật/tắt tuyết” hoặc “Góc nhìn phố” để ngắm cảnh thoải mái.',
+        time: 'night',
+        props: { church: true, tree: true, snowman: true },
+        positions: { bo: '54%', truc: '42%', hang: '18%', teo: '76%', kids: '72%' },
+        visible: { bo: true, truc: true, hang: true, teo: true, kids: false },
+        actions: [
+          { label: '🌆 Ngắm phố tuyết rơi', toast: 'Khung cảnh đẹp như tranh vẽ luôn á!', chime: 659 }
+        ]
+      },
+      {
+        title: 'Dạo quanh ngôi nhà gỗ & người tuyết',
+        speaker: 'Lời dẫn',
+        text: 'Hai đứa dạo quanh ngôi nhà gỗ ấm áp. Thử bấm trực tiếp vào người tuyết trên sân xem có bất ngờ gì không nha!',
+        time: 'dusk',
+        props: { house: true, snowman: true, tree: true },
+        positions: { bo: '46%', truc: '33%', hang: '0%', teo: '0%', kids: '72%' },
+        visible: { bo: true, truc: true, hang: false, teo: false, kids: false },
+        actions: [
+          { label: '⛄ Chọc người tuyết', toast: 'Người tuyết nháy mắt: “Chúc Bo và Trúc giáng sinh vui vẻ!”', chime: 830 }
+        ]
+      },
+      {
+        title: 'Nắm tay dưới bầu trời sao',
+        speaker: 'Trúc',
+        text: 'Cảm ơn Bo nhiều lắm nha. Tụi mình nắm tay dạo bước dưới bầu trời sao—nhớ bấm vào mấy ngôi sao lấp lánh ở trên kia nè!',
+        time: 'night',
+        props: { tree: true, house: true },
+        positions: { bo: '52%', truc: '43%', hang: '0%', teo: '0%', kids: '72%' },
+        visible: { bo: true, truc: true, hang: false, teo: false, kids: false },
+        actions: [
+          { label: '⭐ Nhấn sao ước nguyện', toast: 'Ước gì Bo luôn hạnh phúc và được mọi người yêu thương!', stat: 'star', chime: 1046 }
+        ]
+      },
+      {
+        title: 'Hộp quà Giáng sinh cuối cùng',
+        speaker: 'Lời dẫn',
+        text: 'Trước mặt Bo là một hộp quà lấp lánh. Hãy nhấn mở quà để hiện lời chúc Giáng sinh ý nghĩa nhất dành cho bà!',
+        time: 'night',
+        props: { tree: true, snowman: true, house: true },
+        positions: { bo: '34%', truc: '62%', hang: '0%', teo: '0%', kids: '72%' },
+        visible: { bo: true, truc: true, hang: false, teo: false, kids: false },
+        showGift: true,
+        actions: []
+      },
+      {
+        title: 'Hộp lưu trữ tin nhắn Bo gửi Trúc',
+        speaker: 'Bo',
+        text: 'Hành trình khép lại rồi, nhưng kỷ niệm thì còn mãi. Kéo xuống hộp lưu trữ bên dưới để ghi lại tin nhắn Bo muốn gửi cho Trúc nha!',
+        time: 'night',
+        props: { tree: true, house: true, snowman: true },
+        positions: { bo: '53%', truc: '42%', hang: '16%', teo: '76%', kids: '72%' },
+        visible: { bo: true, truc: true, hang: true, teo: true, kids: false },
+        actions: [
+          { label: '💌 Xuống hộp tin nhắn', toast: 'Cuộn xuống phần “Hộp lưu trữ tin nhắn” nhé!', scrollMsg: true, chime: 784 }
+        ]
+      }
+    ];
+
+    // ==========================================
+    // 3. State & DOM References
+    // ==========================================
+    const STORAGE_KEY = 'bo_truc_christmas_messages_v1';
+    const TIME_MODES = ['night', 'dusk', 'day'];
+    const VIEW_MODES = ['', 'view-shift-left', 'view-shift-right', 'view-shift-zoom'];
+
+    let currentScene = 0;
+    let timeIndex = 0;
+    let viewIndex = 0;
+    let snowEnabled = true;
+    let starCount = 0;
+    let bonusCount = 0;
+
+    const stage = document.getElementById('game-stage');
+    const sceneBadge = document.getElementById('scene-badge');
+    const sceneTitle = document.getElementById('scene-title');
+    const sceneDots = document.getElementById('scene-dots');
+    const speakerPill = document.getElementById('speaker-pill');
+    const dialogueText = document.getElementById('dialogue-text');
+    const sceneActions = document.getElementById('scene-actions');
+    const actionCounter = document.getElementById('action-counter');
+    const btnPrev = document.getElementById('btn-prev');
+    const btnNext = document.getElementById('btn-next');
+    const giftBoxBtn = document.getElementById('gift-box-btn');
+    const giftCard = document.getElementById('gift-card');
+    const sportBallBtn = document.getElementById('sport-ball-btn');
+    const stageToast = document.getElementById('stage-toast');
+
+    const actors = {
+      bo: document.getElementById('char-bo'),
+      truc: document.getElementById('char-truc'),
+      hang: document.getElementById('char-hang'),
+      teo: document.getElementById('char-teo'),
+      kids: document.getElementById('char-kids')
+    };
+
+    const props = {
+      church: document.getElementById('prop-church'),
+      cafe: document.getElementById('prop-cafe'),
+      study: document.getElementById('prop-study'),
+      house: document.getElementById('prop-house'),
+      tree: document.getElementById('prop-tree'),
+      snowman: document.getElementById('prop-snowman')
+    };
+
+    function showToast(msg) {
+      stageToast.textContent = msg;
+      stageToast.classList.remove('hidden');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        stageToast.classList.add('hidden');
+      }, 2800);
+    }
+
+    function updateStatsLabel() {
+      actionCounter.textContent = `Tương tác: ${starCount} ngôi sao • ${bonusCount} bánh/ý tưởng`;
+    }
+
+    function setTimeMode(mode) {
+      stage.classList.remove('time-day', 'time-dusk', 'time-night');
+      stage.classList.add(`time-${mode}`);
+      timeIndex = TIME_MODES.indexOf(mode);
+      const labelMap = { night: 'Tối', dusk: 'Chiều', day: 'Sáng' };
+      document.getElementById('btn-time').textContent = `🌙 Đổi trời: ${labelMap[mode] || 'Tối'}`;
+
+      const celestial = document.getElementById('celestial-body');
+      if (mode === 'day') {
+        celestial.setAttribute('fill', '#facc15');
+        celestial.setAttribute('r', '40');
+      } else if (mode === 'dusk') {
+        celestial.setAttribute('fill', '#fb923c');
+        celestial.setAttribute('r', '36');
+      } else {
+        celestial.setAttribute('fill', '#fef08a');
+        celestial.setAttribute('r', '32');
+      }
+    }
+
+    function renderDots() {
+      sceneDots.innerHTML = '';
+      SCENES.forEach((_, idx) => {
+        const dot = document.createElement('button');
+        dot.className = `w-2.5 h-2.5 rounded-full transition-all ${
+          idx === currentScene ? 'bg-amber-300 scale-125' : 'bg-slate-600 hover:bg-slate-400'
+        }`;
+        dot.title = `Cảnh ${idx + 1}`;
+        dot.addEventListener('click', () => goToScene(idx));
+        sceneDots.appendChild(dot);
+      });
+    }
+
+    function goToScene(idx) {
+      currentScene = Math.max(0, Math.min(SCENES.length - 1, idx));
+      const sc = SCENES[currentScene];
+
+      sceneBadge.textContent = `Cảnh ${currentScene + 1} / ${SCENES.length}`;
+      sceneTitle.textContent = sc.title;
+      speakerPill.textContent = sc.speaker;
+      dialogueText.textContent = sc.text;
+
+      btnPrev.disabled = currentScene === 0;
+      btnPrev.classList.toggle('opacity-40', currentScene === 0);
+      btnNext.textContent = currentScene === 0
+        ? 'Bắt đầu ➡️'
+        : currentScene === SCENES.length - 1
+          ? 'Hoàn tất 🎉'
+          : 'Tiếp theo ➡️';
+
+      setTimeMode(sc.time);
+
+      // Toggle SVG props
+      Object.keys(props).forEach((key) => {
+        props[key].classList.toggle('opacity-100', Boolean(sc.props[key]));
+        props[key].classList.toggle('opacity-0', !sc.props[key]);
+      });
+
+      // Move & show actors smoothly
+      Object.keys(actors).forEach((key) => {
+        const el = actors[key];
+        const isVis = Boolean(sc.visible[key]);
+        el.style.left = sc.positions[key] || '50%';
+        el.style.opacity = isVis ? '1' : '0';
+        el.style.pointerEvents = isVis ? 'auto' : 'none';
+        el.classList.remove('anim-idle');
+        el.classList.add('anim-walk');
+        setTimeout(() => {
+          el.classList.remove('anim-walk');
+          el.classList.add('anim-idle');
+        }, 850);
+      });
+
+      // Special items
+      giftBoxBtn.classList.toggle('hidden', !sc.showGift);
+      if (!sc.showGift) giftCard.classList.add('hidden');
+      sportBallBtn.classList.toggle('hidden', !sc.showBall);
+
+      // Scene buttons
+      sceneActions.innerHTML = '';
+      (sc.actions || []).forEach((act) => {
+        const btn = document.createElement('button');
+        btn.className = 'game-btn bg-indigo-600/90 text-white px-4 py-2 text-xs sm:text-sm';
+        btn.textContent = act.label;
+        btn.addEventListener('click', () => {
+          if (act.toast) showToast(act.toast);
+          if (act.stat === 'star') starCount += 1;
+          if (act.stat === 'cake' || act.stat === 'idea') bonusCount += 1;
+          updateStatsLabel();
+          if (act.chime) playChime(act.chime);
+          if (act.bell) {
+            const bell = document.getElementById('church-bell');
+            bell.classList.remove('bell-ring');
+            void bell.offsetWidth;
+            bell.classList.add('bell-ring');
+          }
+          if (act.scrollMsg) {
+            document.getElementById('message-archive').scrollIntoView({ behavior: 'smooth' });
+          }
+        });
+        sceneActions.appendChild(btn);
+      });
+
+      renderDots();
+      playChime(520 + currentScene * 18, 0.16);
+    }
+
+    // ==========================================
+    // 4. Snow Generator
+    // ==========================================
+    function initSnow() {
+      const layer = document.getElementById('snow-layer');
+      layer.innerHTML = '';
+      for (let i = 0; i < 38; i++) {
+        const flake = document.createElement('div');
+        flake.className = 'snowflake';
+        const size = 3 + Math.random() * 5;
+        flake.style.width = `${size}px`;
+        flake.style.height = `${size}px`;
+        flake.style.left = `${Math.random() * 100}%`;
+        flake.style.animationDuration = `${6 + Math.random() * 7}s`;
+        flake.style.animationDelay = `${-Math.random() * 8}s`;
+        flake.style.setProperty('--drift', `${-35 + Math.random() * 70}px`);
+        layer.appendChild(flake);
+      }
+    }
+
+    // ==========================================
+    // 5. Event Listeners (Navigation & Stage)
+    // ==========================================
+    btnNext.addEventListener('click', () => {
+      if (currentScene < SCENES.length - 1) goToScene(currentScene + 1);
+      else document.getElementById('message-archive').scrollIntoView({ behavior: 'smooth' });
+    });
+    btnPrev.addEventListener('click', () => goToScene(currentScene - 1));
+
+    document.getElementById('btn-sound').addEventListener('click', (e) => {
+      soundEnabled = !soundEnabled;
+      e.target.textContent = soundEnabled ? '🔊 Chuông: Bật' : '🔇 Chuông: Tắt';
+      if (soundEnabled) playChime(784);
+    });
+
+    document.getElementById('btn-snow').addEventListener('click', (e) => {
+      snowEnabled = !snowEnabled;
+      document.getElementById('snow-layer').classList.toggle('hidden', !snowEnabled);
+      e.target.textContent = snowEnabled ? '❄️ Tuyết: Bật' : '🌨️ Tuyết: Tắt';
+    });
+
+    document.getElementById('btn-time').addEventListener('click', () => {
+      const nextMode = TIME_MODES[(timeIndex + 1) % TIME_MODES.length];
+      setTimeMode(nextMode);
+      playChime(600);
+    });
+
+    document.getElementById('btn-view').addEventListener('click', () => {
+      VIEW_MODES.forEach((cls) => cls && stage.classList.remove(cls));
+      viewIndex = (viewIndex + 1) % VIEW_MODES.length;
+      if (VIEW_MODES[viewIndex]) stage.classList.add(VIEW_MODES[viewIndex]);
+      showToast('Đã đổi góc nhìn phố Giáng sinh!');
+      playChime(700);
+    });
+
+    // Stars click
+    document.querySelectorAll('.star-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        starCount += 1;
+        updateStatsLabel();
+        playChime(980 + Number(btn.dataset.star) * 45, 0.25);
+        showToast(`Ngôi sao #${btn.dataset.star} lấp lánh chúc Bo luôn vui!`);
+      });
+    });
+
+    // Snowman click
+    props.snowman.addEventListener('click', () => {
+      bonusCount += 1;
+      updateStatsLabel();
+      playChime(840);
+      showToast('⛄ Người tuyết: “Bo là người bạn tuyệt nhất!”');
+    });
+
+    // Sport ball click
+    sportBallBtn.addEventListener('click', () => {
+      bonusCount += 1;
+      updateStatsLabel();
+      playChime(920);
+      sportBallBtn.style.left = sportBallBtn.style.left === '28%' ? '62%' : '28%';
+      showToast('🏐 Pha chuyền bóng ăn ý giữa Bo và Trúc!');
+    });
+
+    // Gift box open
+    giftBoxBtn.addEventListener('click', () => {
+      giftCard.classList.remove('hidden');
+      giftBoxBtn.classList.add('hidden');
+      playChime(1046, 0.45);
+      showToast('🎁 Mở quà thành công! Lời chúc đã hiện bên dưới.');
+    });
+
+    // ==========================================
+    // 6. Message Archive (localStorage)
+    // ==========================================
+    const msgForm = document.getElementById('message-form');
+    const msgAuthor = document.getElementById('msg-author');
+    const msgContent = document.getElementById('msg-content');
+    const msgList = document.getElementById('message-list');
+
+    function loadMessages() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveMessages(list) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      } catch (_) {}
+    }
+
+    function renderMessages() {
+      const list = loadMessages();
+      if (!list.length) {
+        msgList.innerHTML = `
+          <div class="text-center text-sm text-slate-400 py-5 border border-dashed border-white/15 rounded-2xl">
+            Chưa có tin nhắn nào. Bấm “Chèn lời nhắn mẫu” hoặc tự viết gửi Trúc nha!
+          </div>
+        `;
+        return;
+      }
+
+      msgList.innerHTML = list.map((item) => `
+        <div class="flex items-start justify-between gap-3 bg-slate-800/90 border border-white/10 rounded-2xl p-3.5">
+          <div>
+            <div class="text-xs font-extrabold text-amber-300">${escapeHtml(item.author)} • <span class="text-slate-400 font-normal">${escapeHtml(item.time)}</span></div>
+            <p class="text-sm text-slate-100 mt-1">${escapeHtml(item.text)}</p>
+          </div>
+          <button data-id="${item.id}" class="btn-del-msg text-xs bg-rose-500/20 hover:bg-rose-500/40 text-rose-200 px-2.5 py-1.5 rounded-xl shrink-0">
+            Xóa
+          </button>
+        </div>
+      `).join('');
+
+      msgList.querySelectorAll('.btn-del-msg').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const filtered = loadMessages().filter((m) => String(m.id) !== btn.dataset.id);
+          saveMessages(filtered);
+          renderMessages();
+        });
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    msgForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = msgContent.value.trim();
+      if (!text) {
+        showToast('Nhập nội dung tin nhắn trước nha!');
+        return;
+      }
+      const list = loadMessages();
+      list.unshift({
+        id: Date.now(),
+        author: msgAuthor.value.trim() || 'Bo',
+        text,
+        time: new Date().toLocaleString('vi-VN')
+      });
+      saveMessages(list);
+      msgContent.value = '';
+      renderMessages();
+      playChime(880);
+      showToast('💌 Đã lưu tin nhắn vào hộp lưu trữ!');
+    });
+
+    document.getElementById('btn-sample-msg').addEventListener('click', () => {
+      msgContent.value = 'Gửi Trúc: Mai tui mang thêm bánh cho bà ăn nha, nhớ ôn bài cùng tui nữa đó!';
+      playChime(740);
+    });
+
+    document.getElementById('btn-export-msg').addEventListener('click', () => {
+      const list = loadMessages();
+      const content = list.map((m) => `[${m.time}] ${m.author}: ${m.text}`).join('\n') || 'Chưa có tin nhắn.';
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'tin-nhan-bo-gui-truc.txt';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('📥 Đã xuất file tin nhắn!');
+    });
+
+    // Boot
+    window.addEventListener('DOMContentLoaded', () => {
+      initSnow();
+      renderMessages();
+      goToScene(0);
+    });
+  </script>
+</body>
+</html>
