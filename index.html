@@ -369,7 +369,7 @@
       <!-- Interactive Floating Cake Button (Scene 3) -->
       <button id="cake-btn" class="hidden absolute left-[46%] top-[46%] -translate-x-1/2 -translate-y-1/2 z-30 game-btn bg-gradient-to-br from-amber-300 to-rose-400 text-slate-950 px-4 py-2.5 flex items-center gap-2 anim-float">
         <span class="text-3xl">🧁</span>
-        <span class="text-xs sm:text-sm font-black">Nhấn ăn bánh của Bo!</span>
+        <span class="text-xs sm:text-sm font-black">Nhấn ăn bánh Bo mua!</span>
       </button>
 
       <!-- Interactive Sport Ball (Scene 5) -->
@@ -736,18 +736,18 @@
       {
         title: 'Bo chia bánh ngọt siêu ngon',
         speaker: 'Bo',
-        text: '“Nè Trúc, Hằng, Tèo ơi, tui có mang theo mấy cái bánh mới làm nè. Bà ăn đi cho ấm bụng nha!”',
+        text: '“Nè Trúc, Hằng, Tèo ơi, tui mới ghé tiệm mua mấy cái bánh ngon nè. Bà ăn đi cho ấm bụng nha!”',
         time: 'dusk',
         props: { cafe: true, tree: true },
         visible: { bo: true, truc: true, hang: true, teo: true },
         positions: { hang: '14%', truc: '28%', bo: '50%', teo: '72%' },
         showCake: true,
-        actions: [{ label: '🧁 Xin thêm một cái bánh', toast: 'Bo đưa thêm bánh cho Trúc liền!', chime: 880, stat: 'bonus' }]
+        actions: [{ label: '🧁 Xin thêm một cái bánh', toast: 'Bo mua thêm bánh cho Trúc liền!', chime: 880, stat: 'bonus' }]
       },
       {
         title: 'Cả nhóm ghé quán bánh ấm',
         speaker: 'Tèo',
-        text: '“Công nhận bánh bà Bo làm ngon xỉu luôn á! Mà bà còn hay chọc tụi tui cười đau bụng nữa.”',
+        text: '“Công nhận bánh bà Bo mua ngon xỉu luôn á! Mà bà còn hay chọc tụi tui cười đau bụng nữa.”',
         time: 'night',
         props: { cafe: true },
         visible: { bo: true, truc: true, hang: true, teo: true },
@@ -828,7 +828,7 @@
       {
         title: 'Kỷ niệm đẹp cùng Bo',
         speaker: 'Lời dẫn',
-        text: 'Mỗi kỷ niệm cùng Bo đều thật ấm áp: từ bánh ngọt, thể thao, ý tưởng hay tới những buổi học bài chung.',
+        text: 'Mỗi kỷ niệm cùng Bo đều thật ấm áp: từ bánh Bo mua, thể thao, ý tưởng hay tới những buổi học bài chung.',
         time: 'dusk',
         props: { tree: true, cafe: true },
         visible: { bo: true, truc: true, hang: true, teo: true },
@@ -1013,7 +1013,7 @@
       bonusCount += 1;
       updateStatsLabel();
       playChime(880, 0.28);
-      showToast('🧁 Ngon quá trời! Cảm ơn Bo lúc nào cũng chia bánh cho Trúc!');
+      showToast('🧁 Ngon quá trời! Cảm ơn Bo lúc nào cũng mua bánh cho Trúc!');
     });
 
     props.snowman.addEventListener('click', () => {
