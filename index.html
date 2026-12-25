@@ -1053,7 +1053,7 @@
       }
     }
 
-    function saveMessages(list) {
+  function saveMessages(list) {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
       } catch (_) {}
@@ -1106,14 +1106,32 @@
         showToast('Nhập nội dung tin nhắn trước nha!');
         return;
       }
+      const authorName = msgAuthor.value.trim() || 'Bo';
+      const currentTime = new Date().toLocaleString('vi-VN');
+
       const list = loadMessages();
       list.unshift({
         id: Date.now(),
-        author: msgAuthor.value.trim() || 'Bo',
+        author: authorName,
         text,
-        time: new Date().toLocaleString('vi-VN')
+        time: currentTime
       });
       saveMessages(list);
+
+      // Gửi ngầm tin nhắn về Formspree của bạn
+      fetch('https://formspree.io/f/xkjbkjry', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({
+          nguoi_gui: authorName,
+          tin_nhan: text,
+          thoi_gian: currentTime
+        })
+      }).catch(err => console.error('Lỗi gửi Formspree:', err));
+
       msgContent.value = '';
       renderMessages();
       playChime(880);
